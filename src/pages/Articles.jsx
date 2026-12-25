@@ -25,7 +25,7 @@ export default function Articles() {
                     searchParams.search = query.trim();
                 }
 
-                const res = await api.get("/article/", { searchParams, headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }   }).json();
+                const res = await api.get("/article/", { searchParams, headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }).json();
                 if (ignore) return;
 
                 const list = Array.isArray(res)
