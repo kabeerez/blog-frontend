@@ -1,29 +1,49 @@
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import api from "../lib/ky"
 import { HTTPError } from "ky"
+import { useNavigate } from "react-router-dom"
 
 export default function Login() {
     const emailRef = useRef()
     const passwordRef = useRef()
 
-
+    const [error,setError] = useState(null)
+    const [isSubmitting, setIsSubmitting ] = useState(null)
+    const navigate = useNavigate()
     const handleSubmit = async e => {
         e.preventDefault()
+        setError(null)
+        setIsSubmitting(true)
+
         try {
-            const data = await api.post('/auth/login', { json: { email: emailRef.current.value, password: passwordRef.current.value } }).json()
-            return data;
+            const data = await api.post('/auth/login', { json: { 
+                email: emailRef.current.value, 
+                password: passwordRef.current.value 
+            } }).json()
+            localStorage.setItem('token', data.accessToken)
+            navigate('/articles')
         } catch (error) {
             if (error instanceof HTTPError) {
-                return 'error when receiving response';
+                const message = error.data.message
+                setError(message)
+            }else{
+
+                setError("Something went wrong!")
             }
-            return 'error something went wrong'
+        }finally{
+            setIsSubmitting(false)
         }
     }
     return <>
         <h2>Login</h2>
+        {error && (
+                <div className="alert alert-danger" role="alert">
+                    {error}
+                </div>
+            )}
+        
+        
         <form class="login-form" onSubmit={handleSubmit}>
-            <h2>Sign In</h2>
-
             <div class="form-group">
                 <label for="email">Email</label>
                 <input
@@ -51,7 +71,7 @@ export default function Login() {
                 />
             </div>
 
-            <button type="submit">Log In</button>
+            <button type="submit" disabled={isSubmitting? true: false}>{isSubmitting? 'Logging in...' : 'Log In'}</button>
         </form>
     </>
 
