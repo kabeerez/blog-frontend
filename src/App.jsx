@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Login from './pages/Login';
 
 
 function App() {
@@ -8,6 +9,7 @@ function App() {
     <>
       <h1>Hello World</h1>
       <p>{count}</p>
+      <Login/>
     </>
   )
 }
